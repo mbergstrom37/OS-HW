@@ -4,19 +4,82 @@
 #include <semaphore.h>
 #include <pthread.h>
 
-sem_t sem1;
-sem_t sem2;
-sem_t sem3;
+sem_t sems[3];
 
 void* threadFunc(void* arg) {
 	int work = 10;
 	char* id = (char*)arg;
 
 	while(work > 0) {
-		sem_wait(&sem1);
-		work--;
-		printf("id: %c, work: %d\n", *id, work);
-		sem_post(&sem1);
+		struct timespec req {
+			.tv_sec = 0;
+			.tv_nsec = (long)rand() % 10000001L;
+		};
+		int num_sems = (rand() % 3) + 1;
+		switch(num_sems) {
+			case 1:
+				int i = rand() % 3;
+				print("%c<%d\n", *id, i);
+				if(sem_trywait(&sem[i]) == 0) {
+					print("%c>%d\n", *id, i);
+					print("%c has %d left\n", work);
+					work--;
+					sem_post(&sem[i]);
+					nanosleep(&req, NULL);
+				}
+				break;
+			case 2:
+				int i1 = rand() % 3;
+				int i2 = rand() % 2;
+
+				if(i2 >= i1) {
+					i2++;
+				}
+				print("%c<%d", *id, i1);
+				if(sem_trywait(&sem[i1]) == 0) {
+					print("%c>%d\n", *id, i1);
+					print("%c<%d\n", *id, i2);
+					if(sem_trywait(&sem[i2]) == 0) {
+						print("%c>%d\n", *id, i2);
+						print("%c has %d left\n", work);
+						work--;
+						sem_post(&sem[i1]);
+						sem_post(&sem[i2]);
+						nanosleep(&req, NULL);
+					}
+					else {
+						sem_post(&sem[i1]);
+						nanosleep(&req, NULL);
+					}
+				}
+				break;
+			case 3:
+				int isUsed[] = {0, 0, 0};
+				for(int i = 0; i < 2; i++) {
+					print("%c<%d\n", *id, i);
+					if(sem_trywait(&sem[i]) == 0) {
+						print("%c>%d\n", *id, i);
+						isUsed[i] = 1;
+					}
+				}
+				if(isUsed[0] == 1 && isUsed[1] == 1 && isUsed == 1) {
+					print("%c has %d left\n", work);
+					work--;
+					for(int i = 0; i < 2; i++) {
+						sem_post(&sem[i]);
+					}
+					nanosleep(&req, NULL);
+				}
+				else {
+					for(int i = 0; i < 2; i++) {
+						if(isUsed[i] == 1) {
+							sem_post(&sem[i]);
+						}
+					}
+					nanosleep(&req, NULL);
+				}
+				break;
+		}
 	}
 
 	pthread_exit(NULL);
@@ -29,9 +92,9 @@ int main() {
 	srand(time(NULL));
 
 	// Initialize semaphores
-	sem_init(&sem1, 0, 1);
-	sem_init(&sem2, 0, 1);
-	sem_init(&sem3, 0, 1);
+	sem_init(&sem[0], 0, 1);
+	sem_init(&sem[1], 0, 1);
+	sem_init(&sem[2], 0, 1);
 
 	// Declare threads
 	pthread_t tid1, tid2, tid3, tid4, tid5;

@@ -1,0 +1,51 @@
+Script started on Tue 01 Dec 2026 08:37:52 PM MST
+osc@ubuntu:~/OS-HW/CretaceousWorkloadBalancer$ make
+gcc -c workload_balancer.c
+[01m[Kworkload_balancer.c:[m[K In function ‘[01m[KthreadFunc[m[K’:
+[01m[Kworkload_balancer.c:14:23:[m[K [01;31m[Kerror: [m[Kexpected ‘[01m[K=[m[K’, ‘[01m[K,[m[K’, ‘[01m[K;[m[K’, ‘[01m[Kasm[m[K’ or ‘[01m[K__attribute__[m[K’ before ‘[01m[K{[m[K’ token
+   struct timespec req {
+[01;32m[K                       ^[m[K
+[01m[Kworkload_balancer.c:15:4:[m[K [01;31m[Kerror: [m[Kexpected expression before ‘[01m[K.[m[K’ token
+    .tv_sec = 0;
+[01;32m[K    ^[m[K
+[01m[Kworkload_balancer.c:16:4:[m[K [01;31m[Kerror: [m[Kexpected expression before ‘[01m[K.[m[K’ token
+    .tv_nsec = (long)rand() % 10000001L;
+[01;32m[K    ^[m[K
+[01m[Kworkload_balancer.c:21:5:[m[K [01;31m[Kerror: [m[Ka label can only be part of a statement and a declaration is not a statement
+     int i = rand() % 3;
+[01;32m[K     ^[m[K
+[01m[Kworkload_balancer.c:22:5:[m[K [01;35m[Kwarning: [m[Kimplicit declaration of function ‘[01m[Kprint[m[K’ [-Wimplicit-function-declaration]
+     print("%c<%d\n", *id, i);
+[01;32m[K     ^[m[K
+[01m[Kworkload_balancer.c:23:21:[m[K [01;31m[Kerror: [m[K‘[01m[Ksem[m[K’ undeclared (first use in this function)
+     if(sem_trywait(&sem[i]) == 0) {
+[01;32m[K                     ^[m[K
+[01m[Kworkload_balancer.c:23:21:[m[K [01;36m[Knote: [m[Keach undeclared identifier is reported only once for each function it appears in
+[01m[Kworkload_balancer.c:28:17:[m[K [01;31m[Kerror: [m[K‘[01m[Kreq[m[K’ undeclared (first use in this function)
+      nanosleep(&req, NULL);
+[01;32m[K                 ^[m[K
+[01m[Kworkload_balancer.c:32:5:[m[K [01;31m[Kerror: [m[Ka label can only be part of a statement and a declaration is not a statement
+     int i1 = rand() % 3;
+[01;32m[K     ^[m[K
+[01m[Kworkload_balancer.c:33:5:[m[K [01;31m[Kerror: [m[Kexpected expression before ‘[01m[Kint[m[K’
+     int i2 = rand() % 2;
+[01;32m[K     ^[m[K
+[01m[Kworkload_balancer.c:35:8:[m[K [01;31m[Kerror: [m[K‘[01m[Ki2[m[K’ undeclared (first use in this function)
+     if(i2 >= i1) {
+[01;32m[K        ^[m[K
+[01m[Kworkload_balancer.c:57:5:[m[K [01;31m[Kerror: [m[Ka label can only be part of a statement and a declaration is not a statement
+     int isUsed[] = {0, 0, 0};
+[01;32m[K     ^[m[K
+[01m[Kworkload_balancer.c:65:51:[m[K [01;35m[Kwarning: [m[Kcomparison between pointer and integer
+     if(isUsed[0] == 1 && isUsed[1] == 1 && isUsed == 1) {
+[01;32m[K                                                   ^[m[K
+[01m[Kworkload_balancer.c:[m[K In function ‘[01m[Kmain[m[K’:
+[01m[Kworkload_balancer.c:95:12:[m[K [01;31m[Kerror: [m[K‘[01m[Ksem[m[K’ undeclared (first use in this function)
+  sem_init(&sem[0], 0, 1);
+[01;32m[K            ^[m[K
+makefile:7: recipe for target 'workload_balancer.o' failed
+make: *** [workload_balancer.o] Error 1
+osc@ubuntu:~/OS-HW/CretaceousWorkloadBalancer$ exit
+exit
+
+Script done on Tue 01 Dec 2026 08:37:57 PM MST
