@@ -21,15 +21,15 @@ void* threadFunc(void* arg) {
 		switch(num_sems) {
 			case 1: {
 				int i = rand() % 3;
-				printf("%c<%d\n", *id, i);
 				if(sem_trywait(&sem[i]) == 0) {
 					printf("%c>%d\n", *id, i);
 					printf("%c has %d left\n", *id, work);
 					work--;
+					printf("%c<%d\n", *id, i);
 					sem_post(&sem[i]);
 					nsec = (long)rand() % 10000001L;
 					struct timespec req = {0, nsec};
-					//nanosleep(&req, NULL);
+					nanosleep(&req, NULL);
 				}
 				break;
 			}
@@ -40,33 +40,33 @@ void* threadFunc(void* arg) {
 				if(i2 >= i1) {
 					i2++;
 				}
-				printf("%c<%d\n", *id, i1);
 				if(sem_trywait(&sem[i1]) == 0) {
 					printf("%c>%d\n", *id, i1);
-					printf("%c<%d\n", *id, i2);
 					if(sem_trywait(&sem[i2]) == 0) {
 						printf("%c>%d\n", *id, i2);
 						printf("%c has %d left\n", *id, work);
 						work--;
+						printf("%c<%d\n", *id, i1);
 						sem_post(&sem[i1]);
+						printf("%c<%d\n", *id, i2);
 						sem_post(&sem[i2]);
 						nsec = (long)rand() % 10000001L;
 						struct timespec req = {0, nsec};
-						//nanosleep(&req, NULL);
+						nanosleep(&req, NULL);
 					}
 					else {
+						printf("%c<%d\n", *id, i1);
 						sem_post(&sem[i1]);
 						nsec = (long)rand() % 10000001L;
 						struct timespec req = {0, nsec};
-						//nanosleep(&req, NULL);
+						nanosleep(&req, NULL);
 					}
 				}
 				break;
 			}
 			case 3: {
 				int isUsed[] = {0, 0, 0};
-				for(int i = 0; i < 2; i++) {
-					printf("%c<%d\n", *id, i);
+				for(int i = 0; i < 3; i++) {
 					if(sem_trywait(&sem[i]) == 0) {
 						printf("%c>%d\n", *id, i);
 						isUsed[i] = 1;
@@ -75,22 +75,24 @@ void* threadFunc(void* arg) {
 				if(isUsed[0] == 1 && isUsed[1] == 1 && isUsed[2] == 1) {
 					printf("%c has %d left\n", *id, work);
 					work--;
-					for(int i = 0; i < 2; i++) {
+					for(int i = 0; i < 3; i++) {
+						printf("%c<%d\n", *id, i);
 						sem_post(&sem[i]);
 					}
 					nsec = (long)rand() % 10000001L;
 					struct timespec req = {0, nsec};
-					//nanosleep(&req, NULL);
+					nanosleep(&req, NULL);
 				}
 				else {
-					for(int i = 0; i < 2; i++) {
+					for(int i = 0; i < 3; i++) {
 						if(isUsed[i] == 1) {
+							printf("%c<%d\n", *id, i);
 							sem_post(&sem[i]);
 						}
 					}
 					nsec = (long)rand() % 10000001L;
 					struct timespec req = {0, nsec};
-					//nanosleep(&req, NULL);
+					nanosleep(&req, NULL);
 				}
 				break;
 			}
