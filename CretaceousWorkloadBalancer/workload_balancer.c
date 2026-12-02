@@ -4,6 +4,7 @@
 #include <semaphore.h>
 #include <pthread.h>
 #include <unistd.h>
+#include <sched.h>
 
 sem_t sem[3];
 
@@ -37,11 +38,8 @@ void* threadFunc(void* arg) {
 				int i = rand() % 3;
 				while(sem_trywait(&sem[i]) != 0);
 				printf("%c>%d 1\n", *id, i);
-				
 				printf("%c has %d left\n", *id, work);
-				
 				work--;
-				
 				printf("%c<%d 1\n", *id, i);
 				sem_post(&sem[i]);
 				//nsec = (long)rand() % 10000001L;
@@ -59,18 +57,14 @@ void* threadFunc(void* arg) {
 				while(1) {
 					while(sem_trywait(&sem[min(i1, i2)]) != 0);
 					printf("%c>%d 2\n", *id, min(i1, i2));
-					
+
 					if(sem_trywait(&sem[max(i1, i2)]) == 0) {
 						printf("%c>%d 2\n", *id, max(i1, i2));
-						
 						printf("%c has %d left\n", *id, work);
-						
 						work--;
 						printf("%c<%d 2\n", *id, min(i1, i2));
-						
 						sem_post(&sem[min(i1, i2)]);
 						printf("%c<%d 2\n", *id, max(i1, i2));
-						
 						sem_post(&sem[max(i1, i2)]);
 						//nsec = (long)rand() % 10000001L;
 						//struct timespec req = {0, nsec};
@@ -79,8 +73,8 @@ void* threadFunc(void* arg) {
 					}
 					else {
 						printf("%c<%d 2\n", *id, min(i1, i2));
-						
 						sem_post(&sem[min(i1, i2)]);
+						sched_yield();
 						//nsec = (long)rand() % 10000001L;
 						//struct timespec req = {0, nsec};
 						//nanosleep(&req, NULL);
@@ -94,7 +88,6 @@ void* threadFunc(void* arg) {
 					for(int i = 0; i < 3; i++) {
 						if(sem_trywait(&sem[i]) == 0) {
 							printf("%c>%d 3\n", *id, i);
-							
 							isUsed[i] = 1;
 						}
 					}
@@ -103,7 +96,6 @@ void* threadFunc(void* arg) {
 						work--;
 						for(int i = 0; i < 3; i++) {
 							printf("%c<%d 3\n", *id, i);
-							
 							sem_post(&sem[i]);
 						}
 						//nsec = (long)rand() % 10000001L;
@@ -114,8 +106,8 @@ void* threadFunc(void* arg) {
 						for(int i = 0; i < 3; i++) {
 							if(isUsed[i] == 1) {
 								printf("%c<%d 3\n", *id, i);
-								
 								sem_post(&sem[i]);
+								sched_yield();
 								isUsed[i] = 0;
 							}
 						}
