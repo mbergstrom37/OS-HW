@@ -12,6 +12,7 @@ void* threadFunc(void* arg) {
 	char* id = (char*)arg;
 
 	while(work > 0) {
+		long nsec;
 		struct timespec req = {
 			.tv_sec = 0,
 			.tv_nsec = (long)rand() % 10000001L
@@ -26,6 +27,8 @@ void* threadFunc(void* arg) {
 					printf("%c has %d left\n", *id, work);
 					work--;
 					sem_post(&sem[i]);
+					nsec = (long)rand() % 10000001L;
+					struct timespec req = {0, nsec};
 					//nanosleep(&req, NULL);
 				}
 				break;
@@ -47,10 +50,14 @@ void* threadFunc(void* arg) {
 						work--;
 						sem_post(&sem[i1]);
 						sem_post(&sem[i2]);
+						nsec = (long)rand() % 10000001L;
+						struct timespec req = {0, nsec};
 						//nanosleep(&req, NULL);
 					}
 					else {
 						sem_post(&sem[i1]);
+						nsec = (long)rand() % 10000001L;
+						struct timespec req = {0, nsec};
 						//nanosleep(&req, NULL);
 					}
 				}
@@ -71,6 +78,8 @@ void* threadFunc(void* arg) {
 					for(int i = 0; i < 2; i++) {
 						sem_post(&sem[i]);
 					}
+					nsec = (long)rand() % 10000001L;
+					struct timespec req = {0, nsec};
 					//nanosleep(&req, NULL);
 				}
 				else {
@@ -79,6 +88,8 @@ void* threadFunc(void* arg) {
 							sem_post(&sem[i]);
 						}
 					}
+					nsec = (long)rand() % 10000001L;
+					struct timespec req = {0, nsec};
 					//nanosleep(&req, NULL);
 				}
 				break;
